@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "blind-fate-store-postgresql"
-version = "0.1.0"
+version = "0.1.1"
 description = "Transactional PostgreSQL Store and idempotent multi-writer Client for Blind Fate"
 requires-python = ">=3.12,<3.14"
 dependencies = [
-    "blind-fate @ git+https://github.com/Evilpeach1/Blind-Fate.git@6a6ea6cd3167ad8192f0e4292ac0dbaaabf60199#subdirectory=.",
+    "blind-fate>=0.4.3,<=0.4.4",
     "psycopg>=3.2.2,<4",
 ]
 readme = "README.md"

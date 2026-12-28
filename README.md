@@ -1,13 +1,37 @@
 # blind-fate-store-postgresql
 
-这是 Blind Fate 生态中的 PostgreSQL 存储插件。它让不同进程或主机上的 [Blind Fate](https://github.com/Evilpeach1/Blind-Fate) 0.4.3 写入**同一个 PostgreSQL 可写主库**。每条流的批次由数据库排出提交先后，互不相干的流可并发。宿主保留原有 `Plugin`、`Sample`、`Gap`、`Result` 和 `Runtime`。支持 Python 3.12 / 3.13，**最低 PostgreSQL 17**（使用 [MERGE … RETURNING](https://www.postgresql.org/docs/17/sql-merge.html) 和内置 PL/pgSQL），不需要额外扩展。旧服务端在初始化前即被拒绝。
+这是 Blind Fate 生态中的 PostgreSQL 存储插件。它让不同进程或主机上的 [Blind Fate](https://github.com/Evilpeach1/Blind-Fate) 写入**同一个 PostgreSQL 可写主库**。每条流的批次由数据库排出提交先后，互不相干的流可并发。宿主保留原有 `Plugin`、`Sample`、`Gap`、`Result` 和 `Runtime`。支持 Python 3.12 / 3.13，**最低 PostgreSQL 17**（使用 [MERGE … RETURNING](https://www.postgresql.org/docs/17/sql-merge.html) 和内置 PL/pgSQL），不需要额外扩展。旧服务端在初始化前即被拒绝。
 
 **许可证：**[MIT](LICENSE) · [Blind Fate 生态全景](https://github.com/Evilpeach1/Blind-Fate/blob/main/docs/ecosystem.md)
 
-主项目可以直接从 GitHub 安装这个 Python 包，不必先发布到 PyPI：
+## 版本说明
+
+**对外版本为 `blind-fate-store-postgresql 0.1.1 · P1`**
+
+| 编号 | 在本插件中的含义 |
+| --- | --- |
+| `0.1.1` | PostgreSQL 插件的安装版本。此版更新了内核依赖范围，保留原有调用方式。 |
+| `P1` | Blind Fate 插件接口的发行标记。本插件使用其中的 Runtime 存储接口，实现 `Store`、`BatchStore` 和 `VerifiedStore`。 |
+| 格式 6 | PostgreSQL 日志的持久格式。0.1.1 沿用此格式。 |
+
+内核发行说明可以把内核版本、模块接口 `V` 和插件接口 `P` 并列展示。安装时仍使用各包自己的版本号。本插件只使用存储接口。是否能与具体内核版本一起安装并安全重开旧日志，以本页的组合表和实测结果为准。升级校验或事件接口本身无需改动 PostgreSQL 插件。
+
+## 安装与版本选择
+
+本插件 0.1.1 支持 Windows CPython 3.12 和 3.13 上的以下组合。直接使用 Runtime 只需内核和 psycopg，表中的 SDK、hooks 和 Bridge 供使用 `connect()` 的宿主选配。
+
+| Blind Fate | SDK | hooks | Bridge |
+| --- | --- | --- | --- |
+| 0.4.3 | 2.0.0 | 1.1.0 | 2.1.0 |
+| 0.4.4 | 2.0.1 | 1.1.1 | 2.1.1 |
+
+独立仓库的 0.1.0 固定在内核 0.4.3。Bridge 2.1.1 要求内核至少为 0.4.4，升级宿主时请同时更新存储插件。0.1.1 保留格式 6，无需迁表。升级或回退前先停写、备份，在副本上用相同的流路径、配置和规则重放，核对检查点与原请求回执。
+
+在本仓库根目录的干净虚拟环境里安装当前源码。以下命令从上游 Git 标签取得依赖，使用旧组合时将 `v0.4.4` 换成 `v0.4.3`。离线安装时可用相应的本地 wheel 路径替换引号内的 Git 依赖。
 
 ```powershell
-py -m pip install "blind-fate-store-postgresql @ git+https://github.com/Evilpeach1/blind-fate-store-postgresql.git@v0.1.0"
+python -m pip install . "blind-fate @ git+https://github.com/Evilpeach1/Blind-Fate.git@v0.4.4"
+python -m pip check
 ```
 
 | 接入点 | 适用场景 | 落后与断线 |
@@ -20,7 +44,7 @@ py -m pip install "blind-fate-store-postgresql @ git+https://github.com/Evilpeac
 
 ## 部署
 
-Python 标准库没有 PostgreSQL 驱动，包只要求 `psycopg>=3.2.2,<4`。宿主选择驱动实现：有系统 libpq 时可用默认实现；希望使用随包分发的客户端库时显式安装 `"psycopg[binary]"`。这不会安装或启动 PostgreSQL 服务器。两个应用必须连接**同一数据库、同一 schema**，不能各自用独立主库。
+Python 标准库没有 PostgreSQL 驱动，除内核外本包只要求 `psycopg>=3.2.2,<4`。宿主选择驱动实现：有系统 libpq 时可用默认实现；希望使用随包分发的客户端库时显式安装 `"psycopg[binary]"`。这不会安装或启动 PostgreSQL 服务器。两个应用必须连接**同一数据库、同一 schema**，不能各自用独立主库。
 
 1. 建立专用数据库或使用已有数据库。示例假设 `demo` 是已有账户，执行以下 SQL 的管理员有建 schema 权限。演示和生产必须分开。
 
@@ -118,7 +142,7 @@ if ($LASTEXITCODE) { throw "backup verification failed" }
 ```powershell
 py -3.12 -m venv .venv
 $python = ".\.venv\Scripts\python.exe"
-& $python -m pip install -e . "psycopg[binary]" pytest ruff mypy
+& $python -m pip install -e . -r requirements-dev.txt "blind-fate @ git+https://github.com/Evilpeach1/Blind-Fate.git@v0.4.4"
 $env:BLIND_FATE_TEST_POSTGRESQL_DSN = "host=127.0.0.1 port=5432 dbname=blind_fate_test user=postgres"
 & $python -B -m pytest -q tests -rs
 & $python -B -m ruff check blind_fate_store_postgresql tools tests
