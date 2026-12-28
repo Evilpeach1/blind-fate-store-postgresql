@@ -1,6 +1,8 @@
 # blind-fate-store-postgresql
 
-让不同进程或主机的 [Blind Fate](https://github.com/Evilpeach1/Blind-Fate) 0.4.3 写入**同一个 PostgreSQL 可写主库**。每条流的批次由数据库排出提交先后，互不相干的流可并发。宿主保留原有 `Plugin`、`Sample`、`Gap`、`Result` 和 `Runtime`。Python 3.12 / 3.13；**最低 PostgreSQL 17**（使用 [MERGE … RETURNING](https://www.postgresql.org/docs/17/sql-merge.html) 和内置 PL/pgSQL），不需要额外扩展。旧服务端在初始化前即被拒绝。
+这是 Blind Fate 生态中的 PostgreSQL 存储插件。它让不同进程或主机上的 [Blind Fate](https://github.com/Evilpeach1/Blind-Fate) 0.4.3 写入**同一个 PostgreSQL 可写主库**。每条流的批次由数据库排出提交先后，互不相干的流可并发。宿主保留原有 `Plugin`、`Sample`、`Gap`、`Result` 和 `Runtime`。支持 Python 3.12 / 3.13，**最低 PostgreSQL 17**（使用 [MERGE … RETURNING](https://www.postgresql.org/docs/17/sql-merge.html) 和内置 PL/pgSQL），不需要额外扩展。旧服务端在初始化前即被拒绝。
+
+**许可证：**[MIT](LICENSE) · [Blind Fate 生态全景](https://github.com/Evilpeach1/Blind-Fate/blob/main/docs/ecosystem.md)
 
 主项目可以直接从 GitHub 安装这个 Python 包，不必先发布到 PyPI：
 

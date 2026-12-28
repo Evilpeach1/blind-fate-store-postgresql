@@ -19,6 +19,8 @@ authors = [{name = "Evilpeach1"}]
 [project.urls]
 Repository = "https://github.com/Evilpeach1/blind-fate-store-postgresql"
 Upstream = "https://github.com/Evilpeach1/Blind-Fate"
+Documentation = "https://github.com/Evilpeach1/Blind-Fate/blob/main/docs/ecosystem.md"
+License = "https://github.com/Evilpeach1/blind-fate-store-postgresql/blob/main/LICENSE"
 
 [tool.setuptools]
 packages = ["blind_fate_store_postgresql"]
