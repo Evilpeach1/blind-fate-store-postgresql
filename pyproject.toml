@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blind-fate-store-postgresql"
+version = "0.1.0"
+description = "Transactional PostgreSQL Store and idempotent multi-writer Client for Blind Fate"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "blind-fate @ git+https://github.com/Evilpeach1/Blind-Fate.git@6a6ea6cd3167ad8192f0e4292ac0dbaaabf60199#subdirectory=.",
+    "psycopg>=3.2.2,<4",
+]
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Evilpeach1"}]
+
+[project.urls]
+Repository = "https://github.com/Evilpeach1/blind-fate-store-postgresql"
+Upstream = "https://github.com/Evilpeach1/Blind-Fate"
+
+[tool.setuptools]
+packages = ["blind_fate_store_postgresql"]
+
+[tool.setuptools.package-data]
+blind_fate_store_postgresql = ["py.typed"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 108
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "C90", "N", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["blind_fate_store_postgresql"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 9
